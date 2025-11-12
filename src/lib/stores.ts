@@ -1,5 +1,5 @@
 import { derived, writable } from "svelte/store";
-import type { Medication, NavigationState, ViewType } from "./types";
+import type { Medication, NavigationState, PriceData, ViewType } from "./types";
 
 // All medications loaded from XLS
 export const allMedications = writable<Medication[]>([]);
@@ -28,6 +28,9 @@ export const isLoading = writable<boolean>(true);
 
 // Current DCI being viewed
 export const currentDCI = writable<string | null>(null);
+
+// Price data from liste_med_prix.xls
+export const priceData = writable<PriceData[]>([]);
 
 // Derived store: categories grouped by therapeutic class
 export const categories = derived(allMedications, ($allMedications) => {

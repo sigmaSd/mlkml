@@ -92,7 +92,7 @@
     input:focus {
         outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
     }
 
     button {
@@ -114,7 +114,7 @@
 
     button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
     }
 
     .filter-chips {
