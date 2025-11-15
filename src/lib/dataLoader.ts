@@ -1,11 +1,11 @@
 import * as XLSX from "xlsx";
-import type { Medication, PriceData } from "./types";
+import type { Medication, PriceData } from "./types.ts";
 import {
   allMedications,
   filteredMedications,
   isLoading,
   priceData,
-} from "./stores";
+} from "./stores.ts";
 
 export async function loadMedicationData(): Promise<void> {
   try {
@@ -19,6 +19,7 @@ export async function loadMedicationData(): Promise<void> {
     const worksheet = workbook.Sheets[firstSheetName];
 
     // Convert to array of objects
+    // deno-lint-ignore no-explicit-any
     const jsonData: any[][] = XLSX.utils.sheet_to_json(worksheet, {
       header: 1,
     });
@@ -28,6 +29,7 @@ export async function loadMedicationData(): Promise<void> {
 
     // Convert rows to objects
     const medications: Medication[] = jsonData.slice(1).map((row) => {
+      // deno-lint-ignore no-explicit-any
       const obj: any = {};
       headers.forEach((header: string, index: number) => {
         obj[header] = row[index] || "";
@@ -83,28 +85,21 @@ export function applyFilter(
 
 export async function loadPriceData(): Promise<void> {
   try {
-    const response = await fetch("/liste_med_prix.xls");
-    const arrayBuffer = await response.arrayBuffer();
-    const workbook = XLSX.read(arrayBuffer, { type: "array" });
+    const response = await fetch("/latest.json");
+    const jsonResponse = await response.json();
 
-    const firstSheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[firstSheetName];
-
-    // Convert to array of objects
-    const jsonData: any[][] = XLSX.utils.sheet_to_json(worksheet, {
-      header: 1,
-    });
-
-    // First row is headers
-    const headers = jsonData[0];
-
-    // Convert rows to objects
-    const prices: PriceData[] = jsonData.slice(1).map((row) => {
-      const obj: any = {};
-      headers.forEach((header: string, index: number) => {
-        obj[header] = row[index] || "";
-      });
-      return obj as PriceData;
+    // latest.json has format: { "data": [[row1], [row2], ...] }
+    // Rows: ["NOM_COMMERCIAL", "DOSAGE", "FORME", "PRESENTATION", "PRIX_PUBLIC", "TARIF_REFERENCE", "DCI"]
+    const prices: PriceData[] = jsonResponse.data.map((row: string[]) => {
+      return {
+        CODE_PCT: 0, // Not available in latest.json
+        NOM_COMMERCIAL: row[0] || "",
+        PRIX_PUBLIC: parseFloat(row[4]?.replace(",", ".")) || 0,
+        TARIF_REFERENCE: parseFloat(row[5]?.replace(",", ".")) || 0,
+        CATEGORIE: "", // Not available in latest.json
+        DCI: row[6] || "",
+        AP: "", // Not available in latest.json
+      } as PriceData;
     });
 
     priceData.set(prices);
@@ -133,7 +128,7 @@ export function mergePriceData(
     const nom = med.Nom?.toLowerCase() || "";
 
     // Try exact match first
-    let key = `${dci}-${nom}`;
+    const key = `${dci}-${nom}`;
     let priceInfo = priceMap.get(key);
 
     // If no exact match, try to find by DCI and partial name match

@@ -1,5 +1,10 @@
 import { derived, writable } from "svelte/store";
-import type { Medication, NavigationState, PriceData, ViewType } from "./types";
+import type {
+  Medication,
+  NavigationState,
+  PriceData,
+  ViewType,
+} from "./types.ts";
 
 // All medications loaded from XLS
 export const allMedications = writable<Medication[]>([]);
