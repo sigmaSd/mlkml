@@ -39,35 +39,35 @@
 <style>
     .dci-result-card {
         background: var(--bg-card);
-        border-radius: 12px;
-        padding: 20px;
+        border-radius: 10px;
+        padding: 12px 16px;
         cursor: pointer;
         transition: all 0.2s ease;
-        border: 2px solid transparent;
+        border: 1px solid var(--border);
     }
 
     .dci-result-card:hover {
-        transform: translateY(-4px);
+        transform: translateY(-2px);
         border-color: var(--secondary);
-        box-shadow: 0 8px 24px var(--shadow);
+        box-shadow: 0 4px 12px var(--shadow);
     }
 
     .dci-result-header {
         display: flex;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 15px;
+        gap: 12px;
+        margin-bottom: 10px;
     }
 
     .dci-result-icon {
-        font-size: 2rem;
-        background: rgba(59, 130, 246, 0.2);
-        width: 60px;
-        height: 60px;
+        font-size: 1.5rem;
+        background: rgba(59, 130, 246, 0.15);
+        width: 44px;
+        height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 12px;
+        border-radius: 8px;
     }
 
     .dci-result-info {
@@ -75,33 +75,59 @@
     }
 
     .dci-result-name {
-        font-size: 1.1rem;
+        font-size: 0.95rem;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 4px;
+        margin-bottom: 2px;
+        line-height: 1.3;
     }
 
     .dci-result-count {
-        font-size: 0.9rem;
+        font-size: 0.8rem;
         color: var(--text-muted);
     }
 
     .dci-result-meds {
         display: flex;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
     }
 
     .dci-result-med {
-        padding: 4px 12px;
+        padding: 3px 10px;
         background: var(--bg-dark);
-        border-radius: 12px;
-        font-size: 0.85rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
         color: var(--text-secondary);
     }
 
     .dci-result-med.more {
         color: var(--secondary);
         font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .dci-result-card {
+            padding: 10px 14px;
+        }
+
+        .dci-result-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1.3rem;
+        }
+
+        .dci-result-name {
+            font-size: 0.9rem;
+        }
+
+        .dci-result-count {
+            font-size: 0.75rem;
+        }
+
+        .dci-result-med {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+        }
     }
 </style>

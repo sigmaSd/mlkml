@@ -9,24 +9,32 @@
 
 <style>
     .back-button {
-        padding: 10px 20px;
+        padding: 8px 16px;
         background: var(--bg-card);
         color: var(--text-primary);
-        border: 2px solid var(--border);
-        border-radius: 10px;
-        font-size: 0.95rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.2s ease;
-        margin-bottom: 20px;
+        margin-bottom: 12px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
     }
 
     .back-button:hover {
         background: var(--bg-hover);
         border-color: var(--primary);
-        transform: translateX(-4px);
+        transform: translateX(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .back-button {
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
     }
 </style>

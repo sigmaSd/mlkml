@@ -10,17 +10,11 @@
 
 <header>
     <div class="header-content">
-        <div class="header-left">
-            <h1>🔬 MedBase</h1>
-            <p class="subtitle">Base de données des médicaments autorisés</p>
-        </div>
-        <button
-            class="home-button"
-            on:click={goHome}
-            title="Retour aux catégories"
-        >
-            🏠 Accueil
+        <button class="logo-button" on:click={goHome}>
+            <span class="logo">🔬</span>
+            <span class="title">MedBase</span>
         </button>
+        <p class="subtitle">Base de données des médicaments</p>
     </div>
 </header>
 
@@ -31,68 +25,62 @@
             var(--primary) 0%,
             var(--primary-dark) 100%
         );
-        border-radius: 16px;
-        padding: 30px;
-        margin-bottom: 30px;
-        box-shadow: 0 10px 30px var(--shadow);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 12px var(--shadow);
     }
 
     .header-content {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 20px;
+        gap: 12px;
+        flex-wrap: wrap;
     }
 
-    .header-left {
-        flex: 1;
-    }
-
-    .header-content h1 {
-        font-size: 2.5rem;
-        margin-bottom: 8px;
+    .logo-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
         color: white;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    .title {
+        font-size: 1.5rem;
         font-weight: 700;
+        color: white;
     }
 
     .subtitle {
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.875rem;
         margin: 0;
     }
 
-    .home-button {
-        padding: 12px 24px;
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
-        border: 2px solid rgba(255, 255, 255, 0.4);
-        border-radius: 12px;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-        backdrop-filter: blur(10px);
-    }
-
-    .home-button:hover {
-        background: rgba(255, 255, 255, 0.3);
-        border-color: rgba(255, 255, 255, 0.6);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
     @media (max-width: 768px) {
-        .header-content {
-            flex-direction: column;
-            align-items: flex-start;
+        header {
+            padding: 12px 16px;
+            margin-bottom: 12px;
         }
 
-        .header-content h1 {
-            font-size: 2rem;
+        .logo {
+            font-size: 1.25rem;
         }
 
-        .home-button {
+        .title {
+            font-size: 1.25rem;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
             width: 100%;
         }
     }

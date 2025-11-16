@@ -7,6 +7,8 @@
     export let medications: Medication[];
     export let onBackClick: () => void;
     export let onMedicationClick: (med: Medication) => void;
+    export let onClassClick: (className: string) => void;
+</script>
 
     function getUniqueClasses(meds: Medication[]): string[] {
         return [...new Set(meds.map((m) => m.Classe).filter((c) => c))];
@@ -54,37 +56,31 @@
 
     <div class="dci-page">
         <div class="dci-header-card">
-            <div class="dci-title">
-                <span>🧬</span>
-                <span>{dci}</span>
-            </div>
-            <div class="dci-subtitle">
-                Dénomination Commune Internationale (DCI)
-            </div>
-            <div class="dci-stats">
-                <div class="stat-box">
-                    <div class="stat-label">Total:</div>
-                    <div class="stat-value">
-                        {medications.length}
-                    </div>
+            <div class="header-top">
+                <div class="dci-title">
+                    <span>🧬</span>
+                    <span>{dci}</span>
                 </div>
-                {#if getTypeCount(medications, "Générique") > 0}
-                    <div class="stat-box">
-                        <div class="stat-label">Génériques:</div>
-                        <div class="stat-value">
-                            {getTypeCount(medications, "Générique")}
-                        </div>
-                    </div>
-                {/if}
-                {#if getTypeCount(medications, "Princeps") > 0}
-                    <div class="stat-box">
-                        <div class="stat-label">Princeps:</div>
-                        <div class="stat-value">
-                            {getTypeCount(medications, "Princeps")}
-                        </div>
-                    </div>
-                {/if}
+                <div class="dci-stats">
+                    <span class="stat-badge">{medications.length} total</span>
+                    {#if getTypeCount(medications, "Générique") > 0}
+                        <span class="stat-badge">{getTypeCount(medications, "Générique")} gén.</span>
+                    {/if}
+                    {#if getTypeCount(medications, "Princeps") > 0}
+                        <span class="stat-badge">{getTypeCount(medications, "Princeps")} princ.</span>
+                    {/if}
+                </div>
             </div>
+            {#if getUniqueClasses(medications).length > 0}
+                <div class="classification-inline">
+                    {#each getUniqueClasses(medications) as classe}
+                        <button class="class-tag" on:click={() => onClassClick(classe)}>{classe}</button>
+                    {/each}
+                    {#each getUniqueSousClasses(medications) as sousClasse}
+                        <button class="class-tag subclass" on:click={() => onClassClick(sousClasse)}>{sousClasse}</button>
+                    {/each}
+                </div>
+            {/if}
         </div>
 
         <div class="info-card">
@@ -95,20 +91,6 @@
                 <DosageGroup {dosage} medications={meds} {onMedicationClick} />
             {/each}
         </div>
-
-        {#if getUniqueClasses(medications).length > 0}
-            <div class="info-card">
-                <div class="info-title">🏥 Classification Thérapeutique</div>
-                <div class="classification-tags">
-                    {#each getUniqueClasses(medications) as classe}
-                        <span class="class-tag">{classe}</span>
-                    {/each}
-                    {#each getUniqueSousClasses(medications) as sousClasse}
-                        <span class="class-tag">{sousClasse}</span>
-                    {/each}
-                </div>
-            </div>
-        {/if}
 
         {#if getFirstIndication(medications)}
             <div class="info-card">
@@ -134,103 +116,131 @@
 
     .dci-header-card {
         background: linear-gradient(135deg, var(--bg-card), var(--bg-hover));
-        border-radius: 16px;
-        padding: 30px;
-        margin-bottom: 25px;
-        border: 2px solid var(--border);
-        box-shadow: 0 8px 24px var(--shadow);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
     }
 
     .dci-title {
-        font-size: 2rem;
+        font-size: 1.5rem;
         font-weight: 700;
         color: var(--text-primary);
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 8px;
-    }
-
-    .dci-subtitle {
-        color: var(--text-muted);
-        font-size: 0.95rem;
-        margin-bottom: 20px;
+        gap: 10px;
     }
 
     .dci-stats {
         display: flex;
-        gap: 20px;
+        gap: 8px;
         flex-wrap: wrap;
     }
 
-    .stat-box {
+    .stat-badge {
         background: var(--bg-dark);
-        padding: 15px 25px;
-        border-radius: 12px;
-        border-left: 4px solid var(--primary);
-    }
-
-    .stat-label {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border-left: 3px solid var(--primary);
         font-size: 0.85rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
+        font-weight: 600;
     }
 
-    .stat-value {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: var(--secondary);
+    .classification-inline {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
     }
 
     .info-card {
         background: var(--bg-card);
         border-radius: 12px;
-        padding: 25px;
-        margin-bottom: 20px;
-        border: 2px solid var(--border);
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
     }
 
     .info-title {
-        font-size: 1.2rem;
+        font-size: 1rem;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 15px;
+        margin-bottom: 12px;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
     }
 
     .info-content {
         color: var(--text-secondary);
-        line-height: 1.8;
-    }
-
-    .classification-tags {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
+        line-height: 1.6;
+        font-size: 0.95rem;
     }
 
     .class-tag {
-        padding: 8px 16px;
-        background: rgba(34, 197, 94, 0.2);
-        border: 1px solid rgba(34, 197, 94, 0.4);
-        border-radius: 20px;
+        padding: 6px 12px;
+        background: rgba(34, 197, 94, 0.15);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 6px;
         color: var(--primary);
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .class-tag:hover {
+        background: rgba(34, 197, 94, 0.25);
+        border-color: rgba(34, 197, 94, 0.5);
+        transform: translateY(-1px);
+    }
+
+    .class-tag.subclass {
+        background: rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.3);
+        color: var(--secondary);
+    }
+
+    .class-tag.subclass:hover {
+        background: rgba(59, 130, 246, 0.25);
+        border-color: rgba(59, 130, 246, 0.5);
     }
 
     @media (max-width: 768px) {
         .dci-title {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
         }
 
         .dci-header-card {
-            padding: 20px;
+            padding: 12px 16px;
         }
 
         .info-card {
-            padding: 20px;
+            padding: 12px 16px;
+        }
+
+        .header-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .info-title {
+            font-size: 0.95rem;
+        }
+
+        .info-content {
+            font-size: 0.9rem;
         }
     }
 </style>

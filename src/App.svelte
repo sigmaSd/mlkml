@@ -97,19 +97,32 @@
     }
 
     function goBack() {
+        const currentStack = $navigationStack;
+
+        if (currentStack.length === 0) {
+            // No navigation history, go to categories
+            showCategories();
+            return;
+        }
+
+        // Pop current state
         navigationStack.update((stack) => {
             stack.pop();
             return stack;
         });
 
-        if ($navigationStack.length === 0) {
+        const updatedStack = $navigationStack;
+
+        if (updatedStack.length === 0) {
+            // After popping, if empty, show categories
             showCategories();
         } else {
-            const prev = $navigationStack[$navigationStack.length - 1];
+            const prev = updatedStack[updatedStack.length - 1];
             if (prev.view === "category" && prev.className) {
                 showCategoryDCIs(prev.className);
-            } else if (prev.view === "dci" && prev.dci) {
-                showDCIPage(prev.dci);
+            } else {
+                // If anything else, default to categories
+                showCategories();
             }
         }
     }
@@ -164,6 +177,7 @@
                 medications={dciMedications}
                 onBackClick={goBack}
                 onMedicationClick={openModal}
+                onClassClick={showCategoryDCIs}
             />
         {/if}
     </div>
@@ -182,8 +196,8 @@
 
     .results-info {
         color: var(--text-muted);
-        font-size: 0.95rem;
-        margin-bottom: 20px;
+        font-size: 0.85rem;
+        margin-bottom: 12px;
         padding: 0 5px;
     }
 
@@ -193,9 +207,20 @@
 
     .loading {
         text-align: center;
-        padding: 60px 20px;
+        padding: 40px 20px;
         color: var(--text-muted);
-        font-size: 1.1rem;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 12px;
+        }
+
+        .results-info {
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
     }
 
     @media (max-width: 768px) {

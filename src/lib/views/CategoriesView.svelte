@@ -25,7 +25,14 @@
 
     .medication-list {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .medication-list {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
     }
 </style>
