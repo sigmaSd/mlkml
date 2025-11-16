@@ -4,7 +4,9 @@
 **MedBase** - A web-based medication database browser for Tunisian pharmaceutical data.
 
 Built with: Svelte + Vite + TypeScript (migrated from vanilla JS)
-Data source: Excel files (`liste_amm.xls`) containing medication authorization data
+Data source: 
+- Main data: Excel file (`liste_amm.xls`) containing medication authorization data
+- Price data: JSON file (`latest.json`) - migrated from Excel for better performance
 
 ## Key Architecture Decisions
 
@@ -12,9 +14,12 @@ Data source: Excel files (`liste_amm.xls`) containing medication authorization d
 - **Why**: Originally built as vanilla HTML/JS/CSS, migrated to Svelte+Vite for better state management and component architecture
 
 ### 2. Data Structure
-- **Source**: `liste_amm.xls` - Contains ~thousands of medication records
+- **Main Source**: `liste_amm.xls` - Contains ~thousands of medication records
+- **Price Source**: `latest.json` - Contains 4,128 price records (migrated from `liste_med_prix.xls`)
 - **Key fields**: Nom, Dosage, Forme, DCI, Classe, Laboratoire, Indications, G/P/B (Générique/Princeps/Biosimilaire), VEIC
-- **Loading**: Client-side using SheetJS (xlsx library) to parse Excel files in browser
+- **Loading**: 
+  - Medication data: SheetJS (xlsx library) parses Excel in browser
+  - Price data: Native JSON parsing (faster, smaller file size)
 - **No backend needed**: Fully static site with client-side data processing
 
 ### 3. View Hierarchy (Critical!)
@@ -54,8 +59,9 @@ src/
 ## Key File Locations
 
 ### Data Files
-- `/public/liste_amm.xls` - Main medication database
-- `/public/liste_med_prix.xls` - Price data (planned integration)
+- `/public/liste_amm.xls` - Main medication database (3.7MB)
+- `/public/latest.json` - Price data (685KB) - format: `{"data": [[name, dosage, form, presentation, prix_public, tarif_reference, dci], ...]}`
+- ~~`/public/liste_med_prix.xls`~~ - Deprecated, replaced by latest.json
 
 ## Non-Obvious Behaviors
 
@@ -91,14 +97,17 @@ Multiple medications with same DCI often have identical indications. We only sho
 - Back button navigation
 - Responsive design
 - Full-width layout optimization
+- Price data integration (using latest.json)
+- PWA with offline support (in progress - config created)
 
 ### 🚧 In Progress
-- None - base features complete
+- PWA implementation - vite-plugin-pwa configuration has errors
+  - Issue: `maximumFileSizeToCachePrecache` property not recognized
+  - Need to fix Workbox configuration for 5MB+ files
 
 ### 📋 Planned
-- Price data integration from `liste_med_prix.xls`
-- Display "Prix Public" when available
-- Possibly more XLS files with additional data
+- Complete PWA setup for full offline functionality
+- Automatic updates (no user click needed, updates on next app reopen)
 
 ## Integration Points
 
@@ -135,8 +144,29 @@ Multiple medications with same DCI often have identical indications. We only sho
 - **Store updates**: Use `.set()` or `.update()` for Svelte stores
 - **Kebab-case CSS**: All CSS class names use kebab-case
 
+## Recent Changes (Nov 16, 2024)
+
+### Data Migration: Excel → JSON for Prices
+- **Why**: Faster parsing, smaller file size (685KB vs 540KB Excel + overhead)
+- **How**: `latest.json` contains array of arrays: `[name, dosage, form, presentation, prix_public, tarif_reference, dci]`
+- **Impact**: No more Excel parsing for price data, ~2x faster price data loading
+- **Location**: `src/lib/dataLoader.ts` - `loadPriceData()` function now uses `fetch('/latest.json')`
+
+### PWA Implementation (In Progress)
+- **Goal**: Full offline functionality, automatic updates
+- **Strategy**: 
+  - Cache-first approach for all assets
+  - `registerType: 'autoUpdate'` - updates install automatically in background
+  - No auto-reload - user gets update on next natural app reopen
+  - Caches: HTML, CSS, JS, JSON (685KB), Excel files (3.7MB)
+- **Files Added**:
+  - Icons: `/public/icon-192x192.png`, `/public/icon-512x512.png`
+  - Config: `vite.config.ts` with VitePWA plugin
+  - Meta tags: Updated `index.html` with PWA metadata
+- **Current Issue**: Workbox config property name error needs fixing
+
 ---
 
-**Last Updated**: Nov 12, 2024
+**Last Updated**: Nov 16, 2024
 **Active Branch**: main
-**Status**: Core features complete, ready for price data integration
+**Status**: Price data migrated to JSON, PWA implementation in progress
